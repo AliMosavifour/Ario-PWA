@@ -1,8 +1,8 @@
-/* Ario PWA service worker, build e625d58b.
+/* Ario PWA service worker, build 800a3cbe.
    The app shell (page, script, styles, manifest) is network-first: you always get the newest version when online and the saved copy when offline.
    Pictures, sounds, fonts and the rest are served from the saved copy at once and refreshed in the background.
    Only files of this site are handled: Supabase and every other site go straight to the network. */
-var V='ario-pwa-e625d58b',CORE=["./","index.html","css/app.css?v=e625d58b","css/desktop.css?v=e625d58b","js/app.js?v=e625d58b","manifest.webmanifest","pwa.js","fonts/Vazirmatn.woff2","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","img/app-icon.webp","img/splash/s0.webp","img/splash/s1.webp","img/splash/s2.webp","img/splash/s3.webp","img/splash/s4.webp","img/splash/s5.webp","img/splash/s6.webp"];
+var V='ario-pwa-800a3cbe',CORE=["./","index.html","css/app.css?v=800a3cbe","css/desktop.css?v=800a3cbe","js/app.js?v=800a3cbe","manifest.webmanifest","pwa.js","fonts/Vazirmatn.woff2","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","img/app-icon.webp","img/splash/s0.webp","img/splash/s1.webp","img/splash/s2.webp","img/splash/s3.webp","img/splash/s4.webp","img/splash/s5.webp","img/splash/s6.webp"];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(V).then(function(c){
     return Promise.all(CORE.map(function(u){return c.add(new Request(new URL(u,self.registration.scope).href,{cache:'reload'})).catch(function(){})}));
