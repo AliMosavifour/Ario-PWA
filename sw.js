@@ -1,8 +1,8 @@
-/* Ario PWA service worker, build 1f01cd94.
+/* Ario PWA service worker, build e625d58b.
    The app shell (page, script, styles, manifest) is network-first: you always get the newest version when online and the saved copy when offline.
    Pictures, sounds, fonts and the rest are served from the saved copy at once and refreshed in the background.
    Only files of this site are handled: Supabase and every other site go straight to the network. */
-var V='ario-pwa-1f01cd94',CORE=["./","index.html","css/app.css?v=1f01cd94","js/app.js?v=1f01cd94","manifest.webmanifest","pwa.js","fonts/Vazirmatn.woff2","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","img/app-icon.webp","img/splash/s0.webp","img/splash/s1.webp","img/splash/s2.webp","img/splash/s3.webp","img/splash/s4.webp","img/splash/s5.webp","img/splash/s6.webp"];
+var V='ario-pwa-e625d58b',CORE=["./","index.html","css/app.css?v=e625d58b","css/desktop.css?v=e625d58b","js/app.js?v=e625d58b","manifest.webmanifest","pwa.js","fonts/Vazirmatn.woff2","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","img/app-icon.webp","img/splash/s0.webp","img/splash/s1.webp","img/splash/s2.webp","img/splash/s3.webp","img/splash/s4.webp","img/splash/s5.webp","img/splash/s6.webp"];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(V).then(function(c){
     return Promise.all(CORE.map(function(u){return c.add(new Request(new URL(u,self.registration.scope).href,{cache:'reload'})).catch(function(){})}));
@@ -13,7 +13,7 @@ self.addEventListener('activate',function(e){
     return Promise.all(ks.filter(function(k){return k.indexOf('ario-pwa-')===0&&k!==V}).map(function(k){return caches.delete(k)}));
   }).then(function(){return self.clients.claim()}));
 });
-function isShell(u){var p=u.pathname;return /\/$/.test(p)||/\/index\.html$/.test(p)||/\/js\/app\.js$/.test(p)||/\/css\/app\.css$/.test(p)||/\/manifest\.webmanifest$/.test(p)||/\/pwa\.js$/.test(p)}
+function isShell(u){var p=u.pathname;return /\/$/.test(p)||/\/index\.html$/.test(p)||/\/js\/app\.js$/.test(p)||/\/css\/(app|desktop)\.css$/.test(p)||/\/manifest\.webmanifest$/.test(p)||/\/pwa\.js$/.test(p)}
 function put(k,res){if(res&&res.ok&&res.type==='basic'){var c=res.clone();caches.open(V).then(function(s){s.put(k,c)}).catch(function(){})}}
 function netFirst(r){
   var nav=r.mode==='navigate',key=nav?new Request(new URL('index.html',self.registration.scope).href):r;

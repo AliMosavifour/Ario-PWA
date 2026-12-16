@@ -1,0 +1,47 @@
+/* Ario: desktop / Windows layer. Loaded after app.css.
+   Only touches wide windows (>=700px) and mouse input; phones are unaffected. */
+
+/* 1) Medium windows (700-999px, e.g. a half-width Windows window):
+      wider single column and centred dialogs instead of bottom sheets */
+@media (min-width:700px) and (max-width:999.98px){
+  .app{max-width:680px}
+  .dock-in{max-width:680px}
+  .sheet-wrap{align-items:center}
+  .sheet{max-width:560px;max-height:90%;margin-bottom:0;border-radius:30px}
+}
+
+/* 2) Large monitors: the side dock grows a little and the content column
+      uses more of the screen (app.css stops at 920px) */
+@media (min-width:1360px){
+  :root{--dk-side:264px}
+  .app{max-width:1040px}
+}
+@media (min-width:1700px){
+  .app{max-width:1120px}
+}
+
+/* 3) Mouse and trackpad only (never on touch screens) */
+@media (hover:hover) and (pointer:fine){
+  /* pointer cursor and a soft hover tint on every button; :where() keeps
+     specificity at zero so any hover style already in app.css still wins */
+  :where(button,[role=button],[data-act],summary,select,label[for]){cursor:pointer}
+  :where(button,[role=button]):where(:not(:disabled,[aria-disabled=true])):hover{
+    filter:brightness(.965);
+    transition:filter .12s ease;
+  }
+  :root[data-theme=dark] :where(button,[role=button]):where(:not(:disabled,[aria-disabled=true])):hover{
+    filter:brightness(1.14);
+  }
+  :where(button,[role=button]):where(:disabled,[aria-disabled=true]){cursor:default}
+
+  /* slim scrollbar that follows the theme instead of the grey Windows default.
+     Only the main scroll areas; the horizontal strips in app.css stay hidden. */
+  html,body,.sheet,textarea{
+    scrollbar-width:thin;
+    scrollbar-color:color-mix(in srgb,var(--fg) 28%,transparent) transparent;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  :where(button,[role=button]):hover{transition:none}
+}
