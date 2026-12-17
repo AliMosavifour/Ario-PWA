@@ -241,3 +241,187 @@ html.gfx .app.swap .empty,html.gfx .app.swap .gh{animation-name:fxRow;animation-
    An older rule forced the bar to ~86% solid page colour (!important), so nothing showed through it. Same glass look as the message box. */
 .tabbar.glass,.dock .tabbar.glass{background:linear-gradient(160deg,var(--fxi-a),var(--fxi-b))!important;border:1px solid var(--fxi-ln)!important;box-shadow:var(--fxi-sh)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;backdrop-filter:blur(20px) saturate(170%)!important}
 html.gfx .tabbar .pill,.dock .tabbar .pill{background:linear-gradient(160deg,var(--fxi-ln),transparent 130%)!important;border:1px solid var(--fxi-ln)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px -6px rgba(0,0,0,.35)!important}
+
+/* Chat header floats over the messages: back, name, menu and avatar are separate glass pieces and the thread scrolls behind them. --ovh is measured in app.js (header + pinned/voice bars). */
+.kcx>.kcx-l[data-ovh]{margin-top:calc(var(--ovh) * -1);padding-top:calc(var(--ovh) + 6px);scroll-padding-top:var(--ovh)}
+.kcx>.kcx-top,.kcx>.kcx-pn,.kcx>.mc-vcb,.kcx>.mc-ch,.kcx>.mc-ctp{position:relative;z-index:3}
+.kcx>.kcx-top{background:transparent;pointer-events:none}
+.kcx>.kcx-top button,.kcx>.kcx-top .kcx-pill,.kcx>.kcx-top .kcx-ti,.kcx>.kcx-top .kcx-av,.kcx>.kcx-top .kcx-acts{pointer-events:auto}
+.kcx>.kcx-top{--lg-bg:rgba(255,255,255,.46)}
+:root[data-theme="dark"] .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.44)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.44)}}
+/* without blur (power-saving modes) the header pieces stay denser so the name can still be read */
+html.nofx .kcx>.kcx-top{--lg-bg:rgba(255,255,255,.8)}
+html.nofx[data-theme="dark"] .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.8)}
+@media (prefers-color-scheme:dark){html.nofx:not([data-theme="light"]) .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.8)}}
+html.lite .kcx>.kcx-top{--lg-bg:rgba(255,255,255,.8)}
+html.lite[data-theme="dark"] .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.8)}
+@media (prefers-color-scheme:dark){html.lite:not([data-theme="light"]) .kcx>.kcx-top{--lg-bg:rgba(40,40,44,.8)}}
+
+/* the composer (attach, message box, mic) floats over the thread too; --ovb is measured in app.js */
+.kcx>.kcx-l[data-ovb]{margin-bottom:calc(var(--ovb) * -1);padding-bottom:calc(var(--ovb) + 12px);scroll-padding-bottom:var(--ovb)}
+.kcx>.kcx-in,.kcx>.kcx-sb,.kcx>.mc-rpb,.kcx>.mc-pv{position:relative;z-index:3}
+.kcx>.kcx-in{background:transparent;pointer-events:none}
+.kcx>.kcx-in>*{pointer-events:auto}
+html.lite .kcx>.kcx-in,html.nofx .kcx>.kcx-in{--lg-bg:rgba(255,255,255,.84);--fxi-a:rgba(255,255,255,.88);--fxi-b:rgba(255,255,255,.8)}
+html.lite[data-theme="dark"] .kcx>.kcx-in,html.nofx[data-theme="dark"] .kcx>.kcx-in{--lg-bg:rgba(40,40,44,.86);--fxi-a:rgba(48,48,54,.9);--fxi-b:rgba(36,36,40,.84)}
+@media (prefers-color-scheme:dark){html.lite:not([data-theme="light"]) .kcx>.kcx-in,html.nofx:not([data-theme="light"]) .kcx>.kcx-in{--lg-bg:rgba(40,40,44,.86);--fxi-a:rgba(48,48,54,.9);--fxi-b:rgba(36,36,40,.84)}}
+
+/* message bubbles: frosted glass whose strength follows the slider in "Select theme" (--gp = how solid), with a softer three-step gradient */
+.kcx .kcx-th .kcx-row .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q){--bc:var(--ct1,var(--accent));--bd:var(--ct2,var(--bc));
+  background:linear-gradient(168deg,color-mix(in srgb,color-mix(in srgb,var(--bc) 30%,var(--glass2)) var(--gp,100%),transparent) 0%,color-mix(in srgb,color-mix(in srgb,var(--bc) 24%,var(--glass2)) var(--gp,100%),transparent) 52%,color-mix(in srgb,color-mix(in srgb,var(--bd) 18%,var(--glass2)) var(--gp,100%),transparent) 100%);
+  border-color:color-mix(in srgb,var(--bc) 20%,var(--edge));box-shadow:0 3px 12px color-mix(in srgb,var(--bc) 12%,transparent),var(--hi)}
+.kcx .kcx-th .kcx-row .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.kcx-typing){--bc:var(--ct1,var(--accent));
+  background:linear-gradient(168deg,color-mix(in srgb,color-mix(in srgb,var(--bc) 8%,var(--glass2)) var(--gp,100%),transparent) 0%,color-mix(in srgb,color-mix(in srgb,var(--bc) 5%,var(--glass2)) var(--gp,100%),transparent) 52%,color-mix(in srgb,color-mix(in srgb,var(--bc) 2%,var(--glass2)) var(--gp,100%),transparent) 100%);
+  border-color:color-mix(in srgb,var(--bc) 12%,var(--edge));box-shadow:0 2px 9px rgba(20,30,60,.07),var(--hi)}
+.kcx[data-wp] .kcx-th .kcx-row .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q){
+  background:linear-gradient(168deg,color-mix(in srgb,color-mix(in srgb,var(--wb-u) 91%,#fff) var(--gp,100%),transparent) 0%,color-mix(in srgb,var(--wb-u) var(--gp,100%),transparent) 52%,color-mix(in srgb,color-mix(in srgb,var(--wb-u) 95%,#000) var(--gp,100%),transparent) 100%);border-color:var(--wb-ed)}
+.kcx[data-wp] .kcx-th .kcx-row .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.kcx-typing){
+  background:linear-gradient(168deg,color-mix(in srgb,color-mix(in srgb,var(--wb-a) 93%,#fff) var(--gp,100%),transparent) 0%,color-mix(in srgb,var(--wb-a) var(--gp,100%),transparent) 52%,color-mix(in srgb,color-mix(in srgb,var(--wb-a) 96%,#000) var(--gp,100%),transparent) 100%);border-color:var(--wb-ed)}
+
+/* attach and mic buttons: the same glass as the message box (same tint, blur, edge and shadow) */
+.kcx.kcx .kcx-in.kcx-in .kcx-at,.kcx.kcx .kcx-in .kcx-box #mcA,.kcx.kcx .kcx-in .kcx-box #kcxA,.kcx.kcx .kcx-in.kcx-in .kcx-vn{background:linear-gradient(160deg,var(--fxi-a),var(--fxi-b));border:1px solid var(--fxi-ln);box-shadow:var(--fxi-sh);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+
+/* no white line around the composer (message box, attach, mic) */
+.kcx.kcx>.kcx-in.kcx-in{--fxi-ln:transparent;--lg-ln:transparent;--fxi-sh:0 10px 26px -12px rgba(0,0,0,.3);--lg-sh:0 6px 20px rgba(0,0,0,.12)}
+.kcx.kcx>.kcx-in.kcx-in .kcx-box,.kcx.kcx>.kcx-in.kcx-in .kcx-box::before,.kcx.kcx>.kcx-in.kcx-in .kcx-at,.kcx.kcx>.kcx-in.kcx-in .kcx-box #mcA,.kcx.kcx>.kcx-in.kcx-in .kcx-box #kcxA,.kcx.kcx>.kcx-in.kcx-in .kcx-vn{border-color:transparent!important;box-shadow:var(--fxi-sh)!important}
+
+/* compact bubbles, same proportions as Telegram: time sits on the last text line */
+.kcx.kcx .kcx-th .kcx-row .kcx-m:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.vn-a):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi){max-width:min(78vw,520px);padding:6px 11px;border-color:transparent!important;box-shadow:0 1px 4px rgba(0,0,0,.12)!important}
+.kcx.kcx .kcx-th .kcx-row .kcx-m>p:has(+time:last-child){display:inline;font-size:calc(15.5px*var(--fs,1));line-height:1.3}
+.kcx.kcx .kcx-th .kcx-row .kcx-m:not(.mc-bigem)>p+time:last-child{float:right;margin:5px 0 -2px 9px;padding:0;font-size:calc(11.5px*var(--fs,1));line-height:1.3;white-space:nowrap}
+.kcx.kcx .kcx-th .kcx-row .kcx-m:not(.mc-bigem):has(>p+time:last-child){display:flow-root;line-height:1.3;unicode-bidi:plaintext;text-align:start}
+.kcx.kcx .kcx-th .kcx-row .kcx-m:not(.vn-v){border-radius:16px}
+.kcx.kcx .kcx-th .kcx-row .kcx-m.a:not(.vn-v){border-bottom-right-radius:6px}
+.kcx.kcx .kcx-th .kcx-row .kcx-m.u:not(.vn-v){border-bottom-left-radius:6px}
+.kcx.kcx .kcx-th .kcx-row.g-p .kcx-m.a:not(.vn-v){border-top-right-radius:6px}
+.kcx.kcx .kcx-th .kcx-row.g-p .kcx-m.u:not(.vn-v){border-top-left-radius:6px}
+html[dir=ltr] .kcx.kcx .kcx-th .kcx-row .kcx-m.a:not(.vn-v){border-bottom-right-radius:16px;border-bottom-left-radius:6px}
+html[dir=ltr] .kcx.kcx .kcx-th .kcx-row .kcx-m.u:not(.vn-v){border-bottom-left-radius:16px;border-bottom-right-radius:6px}
+html[dir=ltr] .kcx.kcx .kcx-th .kcx-row.g-p .kcx-m.a:not(.vn-v){border-top-right-radius:16px;border-top-left-radius:6px}
+html[dir=ltr] .kcx.kcx .kcx-th .kcx-row.g-p .kcx-m.u:not(.vn-v){border-top-left-radius:16px;border-top-right-radius:6px}
+.kcx.mcx.mcx .kcx-th{gap:7px}
+.kcx.mcx.mcx .kcx-th .kcx-row.g-p{margin-top:-5px}
+
+/* pointed tail at the bottom of the last bubble in each group, tinted like the bottom of the bubble */
+.kcx .kcx-th .kcx-row .kcx-m:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){position:relative}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing)::after{content:"";position:absolute;bottom:-1px;width:8px;height:14px;background:var(--tail);pointer-events:none;-webkit-mask:var(--tm) 0 0/100% 100% no-repeat;mask:var(--tm) 0 0/100% 100% no-repeat}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){--tail:color-mix(in srgb,color-mix(in srgb,var(--ct2,var(--ct1,var(--accent))) 18%,var(--glass2)) var(--gp,100%),transparent)}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){--tail:color-mix(in srgb,color-mix(in srgb,var(--ct1,var(--accent)) 2%,var(--glass2)) var(--gp,100%),transparent)}
+.kcx.kcx.kcx[data-wp] .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){--tail:color-mix(in srgb,color-mix(in srgb,var(--wb-u) 95%,#000) var(--gp,100%),transparent)}
+.kcx.kcx.kcx[data-wp] .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){--tail:color-mix(in srgb,color-mix(in srgb,var(--wb-a) 96%,#000) var(--gp,100%),transparent)}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){border-bottom-right-radius:0;border-bottom-left-radius:16px}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing)::after{right:-9px;left:auto;--tm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 7 3 11.5 8 13.2Q8 14 7 14H0Z'/%3E%3C/svg%3E")}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){border-bottom-left-radius:0;border-bottom-right-radius:16px}
+.kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing)::after{left:-9px;right:auto;--tm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' preserveAspectRatio='none'%3E%3Cpath d='M8 0C8 7 5 11.5 0 13.2Q0 14 1 14H8Z'/%3E%3C/svg%3E")}
+html[dir=ltr] .kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){border-bottom-left-radius:0;border-bottom-right-radius:16px}
+html[dir=ltr] .kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.a:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing)::after{left:-9px;right:auto;--tm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' preserveAspectRatio='none'%3E%3Cpath d='M8 0C8 7 5 11.5 0 13.2Q0 14 1 14H8Z'/%3E%3C/svg%3E")}
+html[dir=ltr] .kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing){border-bottom-right-radius:0;border-bottom-left-radius:16px}
+html[dir=ltr] .kcx.kcx.kcx .kcx-th .kcx-row:not(.g-n) .kcx-m.u:not(.mc-bigem):not(.mc-stk):not(.vn-v):not(.sp-m):not(.mc-sc):not(.mc-q):not(.mc-vi):not(.kcx-typing)::after{right:-9px;left:auto;--tm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 7 3 11.5 8 13.2Q8 14 7 14H0Z'/%3E%3C/svg%3E")}
+.kcx .kcx-row.mc-hasav{gap:10px}
+
+/* the message menu's full-screen layer must stay invisible: only the reaction bar and the menu are glass panels, the chat stays visible behind them */
+.kcx.kcx .kcx-pop,:root .kcx.kcx .kcx-pop{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.kcx.kcx .kcx-pop::before,.kcx.kcx .kcx-pop::after{content:none!important}
+
+/* smooth scrolling: bubbles stay see-through but no longer blur live one by one (the costliest part of a scroll); real blur returns only when the slider is at 60 or more */
+.kcx.kcx.kcx .kcx-th .kcx-m,.kcx.kcx.kcx .kcx-th .kcx-day span{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.kcx.kcx.kcx[data-glb] .kcx-th .kcx-m:not(.mc-bigem):not(.mc-stk):not(.vn-v){-webkit-backdrop-filter:blur(var(--gb))!important;backdrop-filter:blur(var(--gb))!important}
+/* only the newest messages animate in when a chat opens */
+.kcx .kcx-th .kcx-row:not(:nth-last-child(-n+8)) .kcx-m{animation:none}
+
+/* v-hdrblur: frosted band behind the chat header (like Telegram's top bar): the thread blurs and darkens under the status bar + header pieces, fading out softly at the bottom edge */
+.kcx>.kcx-top::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 -6px 0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.16) 0,rgba(0,0,0,.09) 60%,rgba(0,0,0,0) 100%);
+  -webkit-backdrop-filter:blur(9px) saturate(130%);backdrop-filter:blur(9px) saturate(130%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 78%,transparent 100%)}
+:root[data-theme="light"] .kcx>.kcx-top::before{background:linear-gradient(to bottom,rgba(255,255,255,.3) 0,rgba(255,255,255,.17) 60%,rgba(255,255,255,0) 100%)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .kcx>.kcx-top::before{background:linear-gradient(to bottom,rgba(255,255,255,.3) 0,rgba(255,255,255,.17) 60%,rgba(255,255,255,0) 100%)}}
+/* power-saving modes: no blur, just a soft solid fade so the header stays readable and cheap */
+html.nofx .kcx>.kcx-top::before,html.lite .kcx>.kcx-top::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* v-blank: lesson chips inside the «بلنک» lesson picker */
+.cfm .nb-ch{max-height:152px;overflow-y:auto;margin:10px 0 4px}
+
+
+/* v-blank: the «بلنک» box on top of the Notes list */
+.bk-box{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 14px;border-radius:20px;background:#000;color:#fff;text-align:start;box-shadow:0 0 0 1.5px rgba(160,120,255,.55),0 6px 22px rgba(120,90,255,.28)}
+.bk-box:active{transform:scale(.985)}
+.bk-th{flex:none;width:54px;height:54px;border-radius:14px;background-size:600% auto;background-position:50% 0;background-repeat:no-repeat;background-color:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.bk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bk-tx b{font-size:16px;font-weight:700}
+.bk-tx small{font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
+.bk-go{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#c13bff,#33c8ff);color:#fff}
+.bk-go svg{width:18px;height:18px}
+/* ===== ario-orb: the Ario orb is the default assistant look =====
+   • floating button = inline SVG (.oi) with four states, set by aoOrbSync() as data-st on #aoFab: idle | listen | think | speak
+   • voice page = 3D particle orb (canvas inside .ao-orb) instead of the ghost; other characters keep their pictures */
+.ao-fab .oi{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 12px rgba(58,120,255,.55))}
+.oi *{transform-box:fill-box;transform-origin:center}
+.oi-halo{animation:oiHalo 4.6s ease-in-out infinite}
+.oi-orb{animation:oiBreath 4.6s ease-in-out infinite}
+.oi-d{animation:oiTw 3.6s ease-in-out infinite}
+.oi-t1{animation-delay:-1.2s}.oi-t2{animation-delay:-2.4s}
+.oi-rg,.oi-orbit,.oi-bars{opacity:0;transition:opacity .35s}
+.oi-b{transform:scaleY(.45)}
+@keyframes oiHalo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes oiBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes oiTw{0%,100%{transform:scale(1)}50%{transform:scale(1.55)}}
+@keyframes oiSpin{to{transform:rotate(360deg)}}
+@keyframes oiOrbit{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+@keyframes oiIn{0%{opacity:0;transform:scale(1.6)}25%{opacity:.9}100%{opacity:0;transform:scale(.9)}}
+@keyframes oiOut{0%{opacity:.85;transform:scale(.95)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes oiBar{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.9)}}
+@keyframes oiPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* listening: the orb leans in and rings flow INTO it */
+.ao-fab[data-st=listen] .oi-orb{animation:none;transform:scale(1.07)}
+.ao-fab[data-st=listen] .oi-rg{opacity:1;animation:oiIn 1.9s ease-out infinite}
+.ao-fab[data-st=listen] .oi-r2{animation-delay:.95s}
+.ao-fab[data-st=listen] .oi-halo{animation-duration:1.9s}
+/* thinking: the particles swirl and an orbit arc circles the orb */
+.ao-fab[data-st=think] .oi-orb{animation:none;transform:scale(.93)}
+.ao-fab[data-st=think] .oi-spin{animation:oiSpin 4.5s linear infinite}
+.ao-fab[data-st=think] .oi-orbit{opacity:1;animation:oiOrbit 1.7s linear infinite}
+.ao-fab[data-st=think] .oi-d{animation-duration:1.4s}
+/* speaking: voice bars in the middle, the orb pulses and rings flow OUT of it */
+.ao-fab[data-st=speak] .oi-orb{animation:oiPulse .8s ease-in-out infinite}
+.ao-fab[data-st=speak] .oi-bars{opacity:1}
+.ao-fab[data-st=speak] .oi-b{animation:oiBar .85s ease-in-out infinite}
+.ao-fab[data-st=speak] .oi-b1,.ao-fab[data-st=speak] .oi-b3{animation-delay:-.28s}
+.ao-fab[data-st=speak] .oi-b2{animation-delay:-.56s}
+.ao-fab[data-st=speak] .oi-b4{animation-delay:-.14s}
+.ao-fab[data-st=speak] .oi-rg{opacity:1;animation:oiOut 1.6s ease-out infinite}
+.ao-fab[data-st=speak] .oi-r2{animation-delay:.8s}
+.ao-fab[data-st=speak] .oi-halo{animation-duration:.8s}
+.oi-still *{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .oi *{animation:none!important}
+  .ao-fab[data-st=listen] .oi-rg{opacity:.7}
+  .ao-fab[data-st=speak] .oi-b{transform:scaleY(1.2)}
+}
+/* the 3D orb on the voice page */
+.ao-orb{display:none;position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;z-index:1;-webkit-tap-highlight-color:transparent}
+.ao.orbx .ao-orb{display:block}
+.ao.orbx .ao-g>img,.ao.orbx .ao-w{opacity:0!important;animation:none!important}
+.ao.orbx .ao-g::before,.ao.orbx .ao-g::after{content:none}
+.ao-orb::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(58,140,255,.26),rgba(124,77,255,.12) 55%,transparent 72%);filter:blur(10px);transition:opacity .6s,transform .8s;opacity:.7}
+.ao.speak .ao-orb::before{opacity:1;transform:scale(1.15)}
+.ao-orb-fb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.ao-orb.rdy .ao-orb-fb{opacity:0}
+.ao-orb-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.ao-orb.rdy .ao-orb-cv{opacity:1}
+.ao.orbx{background:radial-gradient(120% 60% at 50% 6%,rgba(40,90,220,.34),rgba(6,8,18,0) 62%),rgba(6,8,18,.82)}
+/* ===== pv-save: «ذخیرهٔ تغییرات» button in the library tool bar (PDF and notes) =====
+   amber dot = a change is waiting to be written, spinner ring while writing, green tick for 2 s once it is safe */
+.ink-ib.pv-sv{position:relative}
+.pv-sv .pv-ck{display:none}
+.pv-svd{position:absolute;top:6px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#fff);transform:scale(0);transition:transform .2s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.pv-sv.pend .pv-svd{transform:scale(1)}
+.pv-sv.busy .pv-sd{opacity:.35}
+.pv-sv.busy::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid transparent;border-top-color:currentColor;animation:pvSvSpin .7s linear infinite}
+.pv-sv.done{color:#16a34a}
+.pv-sv.done .pv-sd{display:none}
+.pv-sv.done .pv-ck{display:block;animation:pvSvPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pvSvSpin{to{transform:rotate(360deg)}}
+@keyframes pvSvPop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pv-sv.busy::after,.pv-sv.done .pv-ck{animation:none}}
