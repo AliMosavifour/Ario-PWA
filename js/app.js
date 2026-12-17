@@ -4937,17 +4937,17 @@ var ArioOrb=(function(){
   'float voiceWave=sin(aDir.y*12.0-t*3.2+aSeed*1.5);vec3 speakP=base+aDir*(.075*voiceWave+.065*pulse+uAudio*.10+uBass*.20*voiceWave+uMid*.075*sin(aDir.y*20.0-t*5.0));speakP.y*=1.045;speakP.x+=.055*sin(t*.9+aDir.y*5.0)*abs(aDir.y);'+
   'p=base*wIdle+listenP*wListen+thinkP*wThink+speakP*wSpeak;p.x+=.025*sin(t*.24+aDir.y*2.0);p.y+=.025*cos(t*.28+aDir.x*2.0);p.z+=.022*sin(t*.3+aDir.x*3.0);'+
   'vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;float size=1.45+1.25*aSeed+uAudio*.8+uTreble*.9;size*=1.0+.07*wListen-.05*wThink+.09*wSpeak;size*=.97+.05*sin(aSeed*9.0+t*.65);'+
-  'gl_PointSize=size*uPixelRatio*(8.0/-mv.z);vGlow=.42+.58*(.5+.5*sin(aSeed*11.0+t*(mode>1.5?3.0:1.1)));vHeight=aDir.y;}';
+  'gl_PointSize=size*1.5*uPixelRatio*(8.0/-mv.z);vGlow=.42+.58*(.5+.5*sin(aSeed*11.0+t*(mode>1.5?3.0:1.1)));vHeight=aDir.y;}';
   var FS='varying float vGlow;varying float vHeight;void main(){vec2 uv=gl_PointCoord-.5;float d=length(uv);if(d>.5)discard;float alpha=smoothstep(.5,.05,d)*vGlow*.92;'+
   'vec3 cyan=vec3(.12,.82,1.0);vec3 blue=vec3(.20,.42,1.0);vec3 violet=vec3(.70,.28,1.0);float mixA=smoothstep(-.72,.72,vHeight);vec3 col=mix(violet,cyan,mixA);col=mix(col,blue,.25+.25*sin(vHeight*8.0));gl_FragColor=vec4(col,alpha);}';
-  var TIERS=[{ratio:.8,n:4800},{ratio:1,n:8000},{ratio:1.2,n:12500}];
+  var TIERS=[{ratio:.85,n:1200},{ratio:1,n:1800},{ratio:1.1,n:2400}];
 
   function build(){
     var T=window.THREE,el=S.el,W=el.clientWidth||170,H=el.clientHeight||170;
     var scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,100);cam.position.set(0,0,8.6);
-    var rd=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+    var rd=new T.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
     rd.setClearColor(0x000000,0);
-    var count=12500,pos=new Float32Array(count*3),seeds=new Float32Array(count),dirs=new Float32Array(count*3),gold=Math.PI*(3-Math.sqrt(5)),i;
+    var count=2400,pos=new Float32Array(count*3),seeds=new Float32Array(count),dirs=new Float32Array(count*3),gold=Math.PI*(3-Math.sqrt(5)),i;
     /* shuffled order: the quality tiers draw only the first N points, so every prefix must cover the whole sphere */
     var perm=[];for(i=0;i<count;i++)perm[i]=i;for(i=count-1;i>0;i--){var q=Math.floor(Math.random()*(i+1)),tmp=perm[i];perm[i]=perm[q];perm[q]=tmp}
     for(i=0;i<count;i++){var j=perm[i],y=1-(j/(count-1))*2,r=Math.sqrt(1-y*y),th=gold*j,x=Math.cos(th)*r,z=Math.sin(th)*r;dirs[i*3]=x;dirs[i*3+1]=y;dirs[i*3+2]=z;pos[i*3]=x*2.15;pos[i*3+1]=y*2.15;pos[i*3+2]=z*2.15;seeds[i]=Math.random()}
@@ -4956,28 +4956,29 @@ var ArioOrb=(function(){
     var U={uTime:{value:0},uMode:{value:0},uAudio:{value:0},uBass:{value:0},uMid:{value:0},uTreble:{value:0},uPixelRatio:{value:1}};
     var mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:U,vertexShader:VS,fragmentShader:FS});
     var orb=new T.Points(geo,mat);scene.add(orb);
-    var dpr=Math.min(window.devicePixelRatio||1,2)*1.5;     /* the orb is shown up to ~2x bigger than its box, so draw it denser */
+    var dpr=Math.min(window.devicePixelRatio||1,2);     /* the orb is shown up to ~2x bigger than its box, so draw it denser */
     S.R={T:T,scene:scene,cam:cam,rd:rd,geo:geo,U:U,orb:orb,q:1,fpsN:0,fpsT:0,last:0,aud:0,bass:0,mid:0,tre:0,dpr:dpr};
     rd.domElement.className='ao-orb-cv';el.appendChild(rd.domElement);S.cv=rd.domElement;
     resize();
     S.ok=true;el.classList.add('rdy');
   }
   function resize(){
-    var R=S.R;if(!R||!S.el)return;var w=S.el.clientWidth||170,h=S.el.clientHeight||170,t=TIERS[R.q],pr=Math.min(R.dpr*t.ratio,3);
+    var R=S.R;if(!R||!S.el)return;var w=S.el.clientWidth||170,h=S.el.clientHeight||170,t=TIERS[R.q],pr=Math.min(R.dpr*t.ratio,2);
     R.rd.setPixelRatio(pr);R.rd.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix();R.U.uPixelRatio.value=pr*(w/170);R.geo.setDrawRange(0,t.n);
   }
   function frame(now){
     S.raf=0;if(!S.run||!S.ok)return;
     S.raf=requestAnimationFrame(frame);
-    var R=S.R,U=R.U,dt=Math.min((now-R.last)/1000||0,.05);R.last=now;
-    U.uTime.value+=dt;
+    var R=S.R;if(now<(R.next||0)-2)return;R.next=Math.max((R.next||0)+1000/60,now);
+    var U=R.U,dt=Math.min((now-R.last)/1000||0,.05);R.last=now;
+    U.uTime.value+=dt*.75;
     /* adaptive quality: protect the frame rate on weak phones */
     R.fpsN++;R.fpsT+=dt;
-    if(R.fpsT>=1.2){var f=R.fpsN/R.fpsT;if(f<40&&R.q>0)R.q--;else if(f>57&&R.q<2)R.q++;resize();R.fpsN=0;R.fpsT=0}
+    if(R.fpsT>=1.2){var f=R.fpsN/R.fpsT;var q0=R.q;if(f<40&&R.q>0){R.q--;R.drops=(R.drops||0)+1}else if(f>57&&R.q<2&&!(R.drops>1))R.q++;if(R.q!==q0)resize();R.fpsN=0;R.fpsT=0}
     var m=S.mode;
     U.uMode.value+=(m-U.uMode.value)*(1-Math.exp(-dt*2.2));
-    S.beatEnv*=Math.exp(-dt*6.5);
-    var be=S.beatEnv;
+    S.beatEnv*=Math.exp(-dt*4.5);
+    var be=S.beatEnv*.6;
     var aT=m===3?.16+be*.5:m===2?.09:m===1?.045+.03*(.5+.5*Math.sin(U.uTime.value*3.1)):.012;
     var bT=m===3?.22+be*.55:0,mT=m===1?.12:m===2?.16:m===3?be*.25:0,tT=m===3?.10+be*.3:m===2?.08:0;
     function sm(c,t,r){return c+(t-c)*(1-Math.exp(-dt*r))}
@@ -4994,6 +4995,7 @@ var ArioOrb=(function(){
   function stop(){S.run=false;if(S.raf){cancelAnimationFrame(S.raf);S.raf=0}}
   function mount(el){
     if(!el)return;
+    el.classList.add('soft');return;   /* the orb is now a plain CSS ball: no WebGL, no particles */
     if(S.el!==el){
       S.el=el;S.ok=false;S.cv=null;S.R=null;
       try{new ResizeObserver(function(){resize()}).observe(el)}catch(e){}
@@ -6183,7 +6185,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)slvS
 function slvFmt(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return fa((h?h+':'+pad(m):m)+':'+pad(x))}
 function fsnLive(l){var f=fsnPeer(l);return f&&f.ss!=null?{t0:f.at-f.ss*1000,sb:f.sb||''}:null}
 function fsnLiveBubble(lv){return '<button type="button" class="fsn-bub live" tabindex="-1" aria-hidden="true"><span class="fsn-vp"><span class="fsn-t"><i class="fsn-lv"></i><bdi class="fsn-lt" dir="ltr" data-t0="'+Math.round(lv.t0)+'">'+slvFmt(Date.now()-lv.t0)+'</bdi></span></span></button>'}
-setInterval(function(){var a=document.querySelectorAll('.fsn-lt'),i,t;for(i=0;i<a.length;i++){t=slvFmt(Date.now()-(+a[i].dataset.t0));if(a[i].textContent!==t)a[i].textContent=t}},1000);
+setInterval(function(){if(document.hidden)return;var a=document.querySelectorAll('.fsn-lt'),i,t;for(i=0;i<a.length;i++){t=slvFmt(Date.now()-(+a[i].dataset.t0));if(a[i].textContent!==t)a[i].textContent=t}},1000);
 function fsnStrip(){
   if(ui.sel)return '';
   var pr=state.profile,ph=pr.photo,okp=okPhoto(ph)&&canUse(ph),pv=(isGph(ph)||okp)?ph:'av1',cid=(gphMine()&&okPhoto(pr.pk)&&canUse(pr.pk))?pr.pk:(okp?ph:'av1');
@@ -7757,7 +7759,7 @@ function vsDecorate(){
 var vsRaf=0;
 function vsSched(){if(vsRaf||!document.documentElement.hasAttribute('data-vst'))return;vsRaf=setTimeout(function(){vsRaf=requestAnimationFrame(function(){vsRaf=0;vsDecorate()})},90)}
 /* new pages, sheets and notices are decorated as soon as they are drawn (only after a VIP theme was used) */
-if(window.MutationObserver&&document.body)new MutationObserver(vsSched).observe(document.body,{childList:true,subtree:true});
+if(window.MutationObserver&&document.body)new MutationObserver(function(ms){if(vsRaf)return;for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes,r=ms[i].removedNodes,j;for(j=0;j<a.length;j++)if(a[j].nodeType===1)return vsSched();for(j=0;j<r.length;j++)if(r[j].nodeType===1)return vsSched()}}).observe(document.body,{childList:true,subtree:true});
 function themeName(){var t=themeList().find(function(x){return x[0]===state.profile.theme});return t?t[1]:THEMES[0][1]}
 function fmtTime(ts){try{return new Date(ts).toLocaleTimeString(EN?'en-US':ARB?'ar-SA':'fa-IR',EN?{hour:'2-digit',minute:'2-digit',hour12:false}:{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function displayName(){return state.profile.name||acctName||(__("کاربر"))}
@@ -15330,7 +15332,7 @@ async function paChat(linkId,plId,nm){
   w.addEventListener('click',function(e){var b=e.target.closest('[data-pa]');if(!b)return;if(b.dataset.pa==='close')sw.close();else if(b.dataset.pa==='send')send()});
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
   load();
-  var iv=setInterval(function(){if(!alive){clearInterval(iv);return}load()},20000);
+  var iv=setInterval(function(){if(!alive){clearInterval(iv);return}if(!document.hidden)load()},20000);
 }
 
 /* ---------- v459: «والدین» card under «من و مشاور» (smart coach) + the chat with the parents ----------
@@ -15405,7 +15407,7 @@ async function parChat(plId,nm){
   w.addEventListener('click',function(e){var b=e.target.closest('[data-pa]');if(!b)return;if(b.dataset.pa==='close')sw.close();else if(b.dataset.pa==='send')send()});
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
   load();
-  var iv=setInterval(function(){if(!alive){clearInterval(iv);return}load()},5000);
+  var iv=setInterval(function(){if(!alive){clearInterval(iv);return}if(!document.hidden)load()},5000);
 }
 
 /* ---------- v272: the student sends the daily report to the counselor; the counselor's simple dashboard ----------
@@ -22232,7 +22234,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-aup]');if(!b||b.closest('.kcx-sel'))return;
   e.stopPropagation();e.preventDefault();auToggle(b.dataset.aup);
 },true);
-setInterval(function(){try{auPillPaint()}catch(e){}},800);   /* the bar appears / goes away when you leave / enter the chat */
+setInterval(function(){if(document.hidden)return;try{auPillPaint()}catch(e){}},800);   /* the bar appears / goes away when you leave / enter the chat */
 
 /* ---------- v-songs: the music bar under the chat header, the song list of a chat, and songs on the profile ----------
    While an audio file of THIS chat plays, a slim bar sits under the header (title, play/pause, close); a tap opens the list of all audio files of the chat
@@ -22490,7 +22492,7 @@ function psProfileSheet(uid,mine){
     else if(k==='rep'){AU.rep=!AU.rep;paintNP(true)}
   });
 }
-setInterval(function(){try{auBarPaint()}catch(e){}},900);
+setInterval(function(){if(document.hidden)return;try{auBarPaint()}catch(e){}},900);
 
 /* ---------- v-search: one search box on the home page — sections, settings, tasks, habits ----------
    Sections are a short list; the settings are read from the account pages themselves (so a new setting is found without touching this list);
@@ -25092,13 +25094,26 @@ function mcScClick(b){
   var R=mcScCalc(l.id),st=R.st[i];
   if(a==='acc'&&st==='inv'){b.disabled=true;mcScSend(l,'acc',i)}
   else if(a==='dec'&&st==='inv'){b.disabled=true;mcScSend(l,'end',i,'dec')}
-  else if((a==='can'&&st==='inv')||(a==='end'&&st==='on')){b.disabled=true;mcScSend(l,'end',i,'can')}
+  else if(a==='can'&&st==='inv'){b.disabled=true;mcScSend(l,'end',i,'can')}
+  else if(a==='end'&&st==='on'){mcScCancelOn(l,i);return}
   else return;
   hap('sel');
 }
+/* v482: either person can end an ACTIVE study challenge alone - the friend does not have to agree.
+   A confirm first, because the box closes for both of you right away. */
+function mcScCancelOn(l,i){
+  askConfirm({title:__('لغو چالش مطالعه؟','Cancel the study challenge?'),
+    msg:__('چالش مطالعهٔ امروز همین حالا بسته می‌شود و لازم نیست دوستت هم آن را لغو کند. به او هم خبر داده می‌شود.','The study challenge ends right now; your friend does not have to cancel it too. They will be told.'),
+    btns:[{t:__('لغو چالش','Cancel challenge'),cls:'bad',fn:function(){
+      var R=mcScCalc(l.id);if(!R.cur||R.cur.st!=='on'||R.cur.id!==i)return;
+      mcScSend(l,'end',i,'can');hap('done');
+      toast(__('چالش مطالعه لغو شد','The study challenge was cancelled'),null,null,'ok');
+      setTimeout(function(){try{mcScSync(l)}catch(e){}},250);
+    }}]});
+}
 function mcScStart(l){
   var R=mcScCalc(l.id);
-  if(R.cur&&R.cur.st==='on'){toast(__('چالش مطالعه همین حالا فعال است؛ از کادر بالای گفتگو می‌توانی لغوش کنی.','The challenge is already on; you can cancel it from the box at the top.'),null,null,'ok');return}
+  if(R.cur&&R.cur.st==='on'){mcScCancelOn(l,R.cur.id);return}
   if(R.cur&&R.cur.st==='inv'){toast(__('دعوت قبلاً فرستاده شده؛ منتظر پاسخ دوستت باش.','The invitation is already sent; wait for your friend.'),null,null,'ok');return}
   mcScSend(l,'inv');
   tq(__('دعوت چالش مطالعه فرستاده شد','Study challenge invitation sent'),null,null,'ok');
@@ -25734,7 +25749,13 @@ async function mcPull(){
       MC.msgs[id]=a=a.filter(function(m){return m.pending||m.failed});
     }
     if(first){var th=document.getElementById('mcTh');if(th){th.innerHTML=mcThreadHTML(l);try{if(mcFr(l))mcScSync(l)}catch(e){}mcAvFix();mcHydrate(a);mcSpHold(id);var s0=a.length&&a[a.length-1];MC.sum[id]=s0||MC.sum[id]}}
-    else mcSync(false);
+    else{
+      /* v485: repaint the thread only when something changed (new / edited / deleted / seen message); otherwise at most every 16 s as a safety net.
+         It used to rebuild a tick element for every one of my messages and scan every row, every 4 seconds. */
+      var sg=a.length+'|'+(a.length?a[a.length-1].id:'')+'|'+a.reduce(function(s,m){return s+(m.seen_at?1:0)+((m.meta&&+m.meta.ed)||0)*3+((m.pending||m.failed)?7:0)},0),
+          ss=MC.sgS||(MC.sgS={}),so=ss[id];
+      if(ch||!so||so.s!==sg||Date.now()-so.t>16000){ss[id]={s:sg,t:Date.now()};mcSync(false)}
+    }
     mcPinPaint();
     if(rxCh)mcRxPaint(id);
     if(a.length)MC.sum[id]=a[a.length-1];
@@ -26330,34 +26351,40 @@ function mcSelInit(root,L,th,l){
   var tm=0,sx=0,sy=0,sup=0,Sc=document.getElementById('mcSc');
   function rows(){return [].slice.call(th.querySelectorAll('.kcx-row[data-mid]'))}
   function on(){return root.classList.contains('kcx-sel')}
-  /* v-nbr: entering / leaving selection mode swaps the bottom bar and the rows change width (their text re-wraps) over .22s, which used to throw the list to another place.
-     The reference row is held at the same height on screen for the whole change (rAF, ~.3s), and on entering it is also kept clear of the bottom bar. */
-  function pin(ref,clear){
-    if(!ref||!L||!ref.getBoundingClientRect)return;
-    var t0=ref.getBoundingClientRect().top,st=Date.now();
-    (function f(){
-      try{
-        var d=ref.getBoundingClientRect().top-t0;if(d>0.5||d<-0.5)L.scrollTop+=d;
-        if(Date.now()-st<320){requestAnimationFrame(f);return}
-        if(clear){var lb=L.getBoundingClientRect().bottom,o=ref.getBoundingClientRect().bottom-(lb-10);if(o>0)L.scrollTop+=o}
-      }catch(x){}
-    })();
+  /* v485: entering / leaving selection mode used to animate the padding of EVERY row for .22s (all bubbles re-wrapped on every frame) and a rAF loop
+     then read + wrote scrollTop every frame - on a list with scroll-behavior:smooth, so each write glided. Now the change is applied at once (one layout pass),
+     and the reference row is put back at the same height on screen in the same frame (smooth scrolling is switched off just for that fix). */
+  function hold(ref,clear,fn){
+    var t0=0;
+    try{if(ref&&L)t0=ref.getBoundingClientRect().top}catch(x){}
+    fn();
+    if(!ref||!L)return;
+    var sb=L.style.scrollBehavior;L.style.scrollBehavior='auto';
+    try{
+      var d=ref.getBoundingClientRect().top-t0;if(d>0.5||d<-0.5)L.scrollTop+=d;
+      if(clear){var lb=L.getBoundingClientRect().bottom,o=ref.getBoundingClientRect().bottom-(lb-10);if(o>0)L.scrollTop+=o}
+      t0=ref.getBoundingClientRect().top;
+    }catch(x){}
+    requestAnimationFrame(function(){   /* one last check a frame later (the bottom bar may settle) */
+      try{var d2=ref.getBoundingClientRect().top-t0;if(d2>0.5||d2<-0.5)L.scrollTop+=d2}catch(x){}
+      L.style.scrollBehavior=sb;
+    });
   }
-  function exit(){var ref=th.querySelector('.kcx-row.sel');root.classList.remove('kcx-sel');[].forEach.call(th.querySelectorAll('.kcx-row.sel'),function(r){r.classList.remove('sel')});pin(ref,0)}
+  function exit(){var ref=th.querySelector('.kcx-row.sel');hold(ref,0,function(){root.classList.remove('kcx-sel');[].forEach.call(th.querySelectorAll('.kcx-row.sel'),function(r){r.classList.remove('sel')})})}
   function picked(){return [].slice.call(th.querySelectorAll('.kcx-row.sel')).map(function(r){return mcMsg(r.dataset.mid)}).filter(Boolean)}
   function upd(){
     var n=th.querySelectorAll('.kcx-row.sel').length;if(!n){exit();return}
     if(Sc)Sc.textContent=fa(n)+' '+__('انتخاب','selected');
     var rb=root.querySelector('[data-sel=reply]'),pk=n===1?picked():[];if(rb)rb.disabled=n!==1||!pk[0]||!!pk[0].failed||!!pk[0].pending;
   }
-  function start(r){try{window.getSelection().removeAllRanges()}catch(x){}root.classList.add('kcx-sel');r.classList.add('sel');upd();pin(r,1)}
+  function start(r){try{window.getSelection().removeAllRanges()}catch(x){}hold(r,1,function(){root.classList.add('kcx-sel');r.classList.add('sel');upd()})}
   root._mcSel=start;
   function stop(){if(tm){clearTimeout(tm);tm=0}}
   L.addEventListener('pointerdown',function(e){
     if(e.button>0||on()||e.target.closest('input,textarea'))return;
     var r=e.target.closest('.kcx-row[data-mid]');if(!r)return;
     sx=e.clientX;sy=e.clientY;stop();
-    tm=setTimeout(function(){tm=0;sup=1;start(r);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}},420);
+    tm=setTimeout(function(){tm=0;sup=1;start(r);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}},350);
   });
   L.addEventListener('pointermove',function(e){if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop()});
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){L.addEventListener(n,function(){stop();if(sup)setTimeout(function(){sup=0},350)})});
@@ -27002,6 +27029,14 @@ function mcInit(){
         setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1400);
               }catch(e){}
     };
+    /* v484: a tap anywhere outside the palette (not on a colour and not on its box) closes it, like a popover.
+       Capture phase so it still closes when another control stops the event; the tap itself is NOT blocked, so it keeps doing its own job. */
+    var ctpOut=function(e){
+      if(!root.isConnected){document.removeEventListener('pointerdown',ctpOut,true);return}   /* this chat was closed: drop the listener */
+      if(CP.hidden||CP.classList.contains('out')||CP.contains(e.target))return;
+      ctpShow(false);
+    };
+    document.addEventListener('pointerdown',ctpOut,true);
     root._ctp=function(){ctpShow(CP.hidden||CP.classList.contains('out'))};   /* opened from the «رنگ گفتگو» row of the three-dot menu */
     CP.addEventListener('click',function(e){
       var b=e.target.closest('[data-ct]');if(!b)return;
@@ -27170,7 +27205,7 @@ function kcmPanel(name,sec){
       (function(){var lk=sec.indexOf('lk:')===0?mcLink(sec.slice(3)):null;if(!lk)return '';
         return ((mcGr(lk)||mcFr(lk))?kcmRow('stu',icon('book'),__("اتاق مطالعه","Study room"))+kcmRow('lg',KCM_I.lg,__("لیگ و چالش","League & duels")):'')+
           kcmRow('ctp',icon('palette'),__("رنگ گفتگو","Chat colour"))+'<div class="kcm-sp"></div>'})()+
-      (sec.indexOf('lk:')===0&&mcFr(mcLink(sec.slice(3)))?kcmRow('chal',KCM_I.chal,__("چالش مطالعه","Study challenge")):'')+kcmRow('search',KCM_I.srch,__("جستجو","Search"))+kcmRow('wall',KCM_I.wall,__("تغییر والپیپر","Change wallpaper"))+kcmRow('report',KCM_I.rep,__("گزارش","Report"))+
+      (sec.indexOf('lk:')===0&&mcFr(mcLink(sec.slice(3)))?(mcScCalc(sec.slice(3)).cur&&mcScCalc(sec.slice(3)).cur.st==='on'?kcmRow('chal',KCM_I.chal,__("لغو چالش مطالعه","Cancel study challenge"),{red:1}):kcmRow('chal',KCM_I.chal,__("چالش مطالعه","Study challenge"))):'')+kcmRow('search',KCM_I.srch,__("جستجو","Search"))+kcmRow('wall',KCM_I.wall,__("تغییر والپیپر","Change wallpaper"))+kcmRow('report',KCM_I.rep,__("گزارش","Report"))+
       kcmRow('clear',KCM_I.clr,__("پاک کردن گفتگو","Clear chat"),{red:1});
   }else if(name==='mute'){
     h=kcmRow('go-main',KCM_I.back,__("بازگشت","Back"))+
@@ -36803,13 +36838,15 @@ async function aoSpeakRaw(t,onStart){
   }catch(e){}
 }
 function aoWakeGet(){try{return localStorage.getItem('ario.wake')!=='0'}catch(e){return true}}
-function aoState(s){if(AO.g)AO.g.className='ao-g '+s;aoOrbSync()}
+var AO_SFX={};function aoSfx(n){  try{    if(!state.profile.sound)return;    var a=AO_SFX[n];if(!a){a=AO_SFX[n]=new Audio('audio/ario-'+n+'.mp3');a.preload='auto'}    a.volume={wake:.45,listen:.6,done:.45}[n]||.5;    try{a.currentTime=0}catch(e){}    var p=a.play();if(p&&p.catch)p.catch(function(){});  }catch(e){}}function aoState(s){if(AO.g)AO.g.className='ao-g '+s;aoOrbSync()}
 /* the four states of the Ario orb: idle / listen / think / speak -> the floating SVG icon and the 3D orb */
 function aoOrbSync(){
   try{
     var sp=!!(AO.el&&AO.el.classList.contains('speak')),cl=AO.g?AO.g.className:'';
     var st=sp?'speak':cl.indexOf('listen')>=0?'listen':cl.indexOf('think')>=0?'think':'idle';
     var f=document.getElementById('aoFab');if(f)f.dataset.st=st;
+    if(AO.el)AO.el.dataset.status={speak:aoT('دارم حرف می‌زنم…','Speaking…'),listen:aoT('گوش می‌دهم…','Listening…'),think:aoT('دارم فکر می‌کنم…','Thinking…'),idle:''}[st];
+    var sp2=AO.el&&AO.el.querySelector('.ao-sp');if(sp2)sp2.dataset.t=AO.el.dataset.status;
     ArioOrb.mode({speak:'speaking',listen:'listening',think:'thinking',idle:'idle'}[st]);
   }catch(e){}
 }
@@ -36921,7 +36958,7 @@ async function aoSayRaw(txt,speak,opt){
   if(s!==AO.sid)return null;
   var m=document.createElement('div');m.className='ao-m a'+(opt.wide?' wide':'');
   m.innerHTML=(opt.tag?'<b class="ao-tag">'+esc(opt.tag)+'</b>':'')+(txt?'<p>'+esc(txt).replace(/\n/g,'<br>')+'</p>':'')+(opt.html||'');
-  AO.chat.appendChild(m);aoTrim();aoDown();aoCap(opt.capText||txt);
+  AO.chat.appendChild(m);aoTrim();aoDown();aoCap(opt.capText||txt);if(opt.ok)aoSfx('done');
   if(txt)ahBurst(Math.min(5200,1200+len*55));   /* spoken or written: the hands come with every answer */
   aoLog('a',(txt||'')+(opt.html?aoHtmlText(opt.html):''));
   aoState(opt.ok?'ok':'idle');
@@ -37432,6 +37469,9 @@ function aoBuild(){
   AO.el=d;AO.g=d.querySelector('.ao-g');AO.cap=d.querySelector('.ao-cap');AO.chat=d.querySelector('.ao-chat');AO.ch=d.querySelector('.ao-ch');AO.mic=d.querySelector('.ao-mic');AO.inp=d.querySelector('.ao-in');
   ahBuild();
   try{new ResizeObserver(aoCenter).observe(d.querySelector('.ao-stage'))}catch(e){}
+  /* small icon on each suggestion card */
+  try{new MutationObserver(function(){[].forEach.call(AO.ch.querySelectorAll('button:not([data-i])'),function(b){var t=b.textContent;
+    b.dataset.i=/کار|task/i.test(t)?'✅':/گزارش|report/i.test(t)?'📊':/برنامه|جدول|timetable|plan/i.test(t)?'🗓️':/مشاور|advisor|پیام|message/i.test(t)?'💬':'✨'})}).observe(AO.ch,{childList:true,subtree:true})}catch(e){}
   window.addEventListener('resize',aoCenter);
   d.querySelector('.ao-x').addEventListener('click',aoClose);
   d.querySelector('.ao-clr').addEventListener('click',aoClear);
@@ -37466,7 +37506,7 @@ async function aoOpen(){
   try{var ud=unD();if(ud.aoq.length){ud.aoq.forEach(function(m){AO.chat.appendChild(aoBubble('a',m.t));aoLog('a',m.t)});aoDown()}unClear('ao')}catch(e){}
   var hid=false;try{hid=localStorage.getItem('ario.chatHide')==='1'}catch(e){}
   AO.el.classList.toggle('hidechat',hid);AO.el.querySelector('.ao-eye').setAttribute('aria-pressed',hid?'true':'false');
-  AO.el.hidden=false;aoCenter();aoOrbRun(1);requestAnimationFrame(function(){requestAnimationFrame(function(){AO.el.classList.add('on');aoCenter();aoDown()})});
+  AO.el.hidden=false;aoCenter();aoSfx('wake');aoOrbRun(1);requestAnimationFrame(function(){requestAnimationFrame(function(){AO.el.classList.add('on');aoCenter();aoDown()})});
   await aoConverse(sid);
 }
 /* the phone's Back button while the Ario assistant is open: first the chat-history panel (a conversation goes back to the list, the list closes), then the assistant itself */
@@ -37498,7 +37538,7 @@ async function aoHear(sid,prompt){
      and do not report "nothing heard" for it */
   AO.hearBusy=0;
   if(AO.hearing){AO.hearBusy=1;return ''}
-  AO.hearing=1;aoState('listen');var t='';
+  AO.hearing=1;aoState('listen');aoSfx('listen');var t='';
   try{
     /* give the phone a moment to let go of the speaker before the microphone opens */
     await aoSleep(300);
@@ -39901,7 +39941,7 @@ try{AO_HELP.push(['🖼',aoT('کیفیت عکس','Picture quality'),aoT('عکس 
     put(l,'ovb',0,open?0:Math.round(k.clientHeight-l.offsetTop-l.offsetHeight+b))})}
   function ask(){if(!raf)raf=requestAnimationFrame(fit)}
   /* new messages do not move the header or composer, so changes inside the thread are ignored; size changes are caught by the ResizeObserver */
-  new MutationObserver(function(ms){if(raf)return;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(!(t.closest&&t.closest('.kcx-th'))){ask();return}}}).observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(function(ms){if(raf)return;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.closest&&t.closest('.kcx-th'))continue;var el=function(n){return n.nodeType===1};if([].some.call(ms[i].addedNodes,el)||[].some.call(ms[i].removedNodes,el)){ask();return}}}).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('resize',ask);ask();
 })();
 
